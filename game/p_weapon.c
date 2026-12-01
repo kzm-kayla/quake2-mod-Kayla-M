@@ -818,6 +818,7 @@ void Blaster_Fire (edict_t *ent, vec3_t g_offset, int damage, qboolean hyper, in
 	vec3_t	forward, right;
 	vec3_t	start;
 	vec3_t	offset;
+	vec3_t  spread_dir;
 
 	if (is_quad)
 		damage *= 4;
@@ -829,19 +830,21 @@ void Blaster_Fire (edict_t *ent, vec3_t g_offset, int damage, qboolean hyper, in
 	VectorScale (forward, -2, ent->client->kick_origin);
 	ent->client->kick_angles[0] = -1;
 
+	// making the glowing hyperblaster have a trail and 3x damage
+
+	effect = EF_HYPERBLASTER;
+	damage *= 3;
+
+	//center bolt
 	fire_blaster (ent, start, forward, damage, 1000, effect, hyper);
 
-	start[0] += right[0] * 10;
-	start[1] += right[1] * 10;
-	start[2] += right[2] * 10;
-	fire_blaster(ent, start, forward, damage, 1000, effect, hyper);
+	// Right-angled bolt
+	VectorMA(forward, 0.15, right, spread_dir);
+	fire_blaster(ent, start, spread_dir, damage, 1000, effect, hyper);
 
-
-	start[0] -= right[0] * 20;
-	start[1] -= right[1] * 20;
-	start[2] -= right[2] * 20;
-
-	fire_blaster(ent, start, forward, damage, 1000, effect, hyper);
+	// Left-angled bolt
+	VectorMA(forward, -0.15, right, spread_dir);
+	fire_blaster(ent, start, spread_dir, damage, 1000, effect, hyper);
 
 	// send muzzle flash
 	gi.WriteByte (svc_muzzleflash);
