@@ -1026,7 +1026,14 @@ void Machinegun_Fire (edict_t *ent)
 	AngleVectors (angles, forward, right, NULL);
 	VectorSet(offset, 0, 8, ent->viewheight-8);
 	P_ProjectSource (ent->client, ent->s.origin, offset, forward, right, start);
-	fire_bullet (ent, start, forward, damage, kick, DEFAULT_BULLET_HSPREAD, DEFAULT_BULLET_VSPREAD, MOD_MACHINEGUN);
+	{
+		vec3_t left_start, right_start;
+		VectorMA(start, 6, right, right_start);
+		VectorMA(start, -6, right, left_start);
+		fire_blaster(ent, right_start, forward, 18, 1500, EF_BLASTER, false);
+		fire_blaster(ent, left_start, forward, 18, 1500, EF_BLASTER, false);
+	}
+
 
 	gi.WriteByte (svc_muzzleflash);
 	gi.WriteShort (ent-g_edicts);
@@ -1199,7 +1206,7 @@ SHOTGUN / SUPERSHOTGUN
 void weapon_shotgun_fire (edict_t *ent)
 {
 	vec3_t		start;
-	vec3_t		forward, right;
+	vec3_t		forward, right, up;
 	vec3_t		offset;
 	int			damage = 4;
 	int			kick = 8;
@@ -1210,7 +1217,7 @@ void weapon_shotgun_fire (edict_t *ent)
 		return;
 	}
 
-	AngleVectors (ent->client->v_angle, forward, right, NULL);
+	AngleVectors (ent->client->v_angle, forward, right, up);
 
 	VectorScale (forward, -2, ent->client->kick_origin);
 	ent->client->kick_angles[0] = -2;
@@ -1224,10 +1231,17 @@ void weapon_shotgun_fire (edict_t *ent)
 		kick *= 4;
 	}
 
-	if (deathmatch->value)
-		fire_shotgun (ent, start, forward, damage, kick, 500, 500, DEFAULT_DEATHMATCH_SHOTGUN_COUNT, MOD_SHOTGUN);
-	else
-		fire_shotgun (ent, start, forward, damage, kick, 500, 500, DEFAULT_SHOTGUN_COUNT, MOD_SHOTGUN);
+	{
+		int i;
+		vec3_t spread;
+		for (i = 0; i < 8; i++)
+		{
+			VectorMA(forward, crandom() * 0.12, right, spread);
+			VectorMA(spread, crandom() * 0.08, up, spread);
+			fire_blaster(ent, start, spread, 20, 1200, EF_HYPERBLASTER, true);
+		}
+	}
+
 
 	// send muzzle flash
 	gi.WriteByte (svc_muzzleflash);
