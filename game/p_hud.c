@@ -304,36 +304,23 @@ void HelpComputer (edict_t *ent)
 	char	string[1024];
 	char	*sk;
 
-	if (skill->value == 0)
-		sk = "easy";
-	else if (skill->value == 1)
-		sk = "medium";
-	else if (skill->value == 2)
-		sk = "hard";
-	else
-		sk = "hard+";
+		Com_sprintf(string, sizeof(string),
+			"xv 32 yv 8 picn help "
+			"xv 64 yv 28 string2 \"TIME-SHIFT ARENA\" "
+			"xv 48 yv 52 string \"CONTROLS:\" "
+			"xv 48 yv 64 string2 \" Press [B] to toggle Bullet-Time Slow-Mo\" "
+			"xv 48 yv 76 string2 \"[F1] Toggle Help Screen\" "
+			"xv 48 yv 96 string \"RULES:\" "
+			"xv 48 yv 108 string2 \"- Ricochet Projectile Weapons\" "
+			"xv 48 yv 120 string2 \"- One Locked Weapon Per Wave\" "
+			"xv 48 yv 132 string2 \"- Unlock Perks Deeper in Waves\" "
+			"xv 48 yv 144 string2 \"- No Healing / Death will Reset Run\" "
+		);
 
-	// send the layout
-	Com_sprintf (string, sizeof(string),
-		"xv 32 yv 8 picn help "			// background
-		"xv 202 yv 12 string2 \"%s\" "		// skill
-		"xv 0 yv 24 cstring2 \"%s\" "		// level name
-		"xv 0 yv 54 cstring2 \"%s\" "		// help 1
-		"xv 0 yv 110 cstring2 \"%s\" "		// help 2
-		"xv 50 yv 164 string2 \" kills     goals    secrets\" "
-		"xv 50 yv 172 string2 \"%3i/%3i     %i/%i       %i/%i\" ", 
-		sk,
-		level.level_name,
-		game.helpmessage1,
-		game.helpmessage2,
-		level.killed_monsters, level.total_monsters, 
-		level.found_goals, level.total_goals,
-		level.found_secrets, level.total_secrets);
-
-	gi.WriteByte (svc_layout);
-	gi.WriteString (string);
-	gi.unicast (ent, true);
-}
+		gi.WriteByte(svc_layout);
+		gi.WriteString(string);
+		gi.unicast(ent, true);
+	}
 
 
 /*
