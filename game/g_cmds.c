@@ -914,6 +914,36 @@ void ClientCommand (edict_t *ent)
 
 	cmd = gi.argv(0);
 
+	if (Q_stricmp(cmd, "slowmo") == 0)
+	{
+		if (!game.bullettime_active)
+		{
+			if (game.bullettime_energy <= 10)
+			{
+				gi.centerprintf(ent, "NOT ENOUGH BULLET-TIME ENERGY!\n");
+				return;
+			}
+			game.bullettime_active = true;
+			gi.centerprintf(ent, "BULLET TIME: ON (Energy: %d%%)\n", game.bullettime_energy);
+		}
+		else
+		{
+			game.bullettime_active = false;
+			gi.centerprintf(ent, "BULLET TIME: OFF (Energy: %d%%)\n", game.bullettime_energy);
+		}
+		return;
+
+		if (Q_stricmp(cmd, "putaway") == 0)
+		{
+			gi.WriteByte(svc_stufftext);
+			gi.WriteString("menu_main\n");
+			gi.unicast(ent, true);
+			return;
+		}
+
+	}
+
+
 	if (Q_stricmp (cmd, "players") == 0)
 	{
 		Cmd_Players_f (ent);

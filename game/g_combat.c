@@ -409,6 +409,20 @@ void T_Damage (edict_t *targ, edict_t *inflictor, edict_t *attacker, vec3_t dir,
 			damage = 1;
 	}
 
+	// Glass-Cannon base lethality (2x damage) + Wave Perks 3, 4, and 5
+	damage *= 2;
+	if (attacker && attacker->client && game.current_wave >= 4)
+		damage *= 2; // Perk 3: 2x player weapon damage
+	if (targ && targ->client && game.current_wave >= 5)
+		damage /= 2; // Perk 4: 50% damage reduction for player
+	if (attacker && attacker->client && (targ->svflags & SVF_MONSTER) && targ->health > 0 && targ->health <= damage && game.current_wave >= 6)
+	{
+		attacker->health += 25; // Perk 5: +25 HP vampiric heal on kill
+		if (attacker->health > 100)
+			attacker->health = 100;
+	}
+
+
 	client = targ->client;
 
 	if (dflags & DAMAGE_BULLET)

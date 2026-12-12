@@ -176,6 +176,7 @@ void DeathmatchScoreboardMessage (edict_t *ent, edict_t *killer)
 	edict_t		*cl_ent;
 	char	*tag;
 
+
 	// sort the clients by score
 	total = 0;
 	for (i=0 ; i<game.maxclients ; i++)
@@ -507,6 +508,86 @@ void G_SetStats (edict_t *ent)
 		ent->client->ps.stats[STAT_HELPICON] = 0;
 
 	ent->client->ps.stats[STAT_SPECTATOR] = 0;
+
+	// Shows Wave, Remaining Enemies, and Bullet-Time Energy on HUD
+	ent->client->ps.stats[STAT_TIMER_ICON] = gi.imageindex("i_powershield");
+	ent->client->ps.stats[STAT_TIMER] = game.monsters_remaining;
+	ent->client->ps.stats[STAT_FRAGS] = game.current_wave;
+
+	//permanent HUD on screen (Wave, Nearest Enemy in meters, Bullet Time, and Active Perks)
+	if (!ent->client->showscores && !ent->client->showhelp && !ent->client->showinventory)
+	{
+		char hud_str[1024];
+		char perks_str[256] = "NONE (Reach Wave 2)";
+		char near_str[128] = "NONE";
+		edict_t* e, * nearest = NULL;
+		float best_dist = 999999.0f;
+		int k;
+
+		// Because I found it hard to find the last few monsters
+		for (k = 1, e = &g_edicts[1]; k < globals.num_edicts; k++, e++)
+		{
+			if (e->inuse && (e->svflags & SVF_MONSTER) && e->health > 0)
+			{
+				vec3_t diff;
+				float d;
+				VectorSubtract(e->s.origin, ent->s.origin, diff);
+				d = VectorLength(diff);
+				if (d < best_dist)
+				{
+					best_dist = d;
+					nearest = e;
+				}
+			}
+		}
+
+		if (nearest)
+		{
+			vec3_t diff, fwd, right;
+			float f_dot, r_dot;
+			int meters = (int)(best_dist / 32.0f);
+			VectorSubtract(nearest->s.origin, ent->s.origin, diff);
+			VectorNormalize(diff);
+			AngleVectors(ent->client->v_angle, fwd, right, NULL);
+			f_dot = DotProduct(diff, fwd);
+			r_dot = DotProduct(diff, right);
+
+			Com_sprintf(near_str, sizeof(near_str), "%dm %s%s",
+				meters,
+				(f_dot > 0.3f) ? "AHEAD" : (f_dot < -0.3f ? "BEHIND" : ""),
+				(r_dot > 0.3f) ? "-RIGHT" : (r_dot < -0.3f ? "-LEFT" : ""));
+		}
+
+		// Active stacked perks 
+		if (game.current_wave >= 6)
+			Com_sprintf(perks_str, sizeof(perks_str), "+35%% SPEED | 200%% BT | 2X RECHARGE | 2X DMG | +25HP KILL");
+		else if (game.current_wave == 5)
+			Com_sprintf(perks_str, sizeof(perks_str), "+35%% SPEED | 200%% BT | 2X RECHARGE | 2X DMG");
+		else if (game.current_wave == 4)
+			Com_sprintf(perks_str, sizeof(perks_str), "+35%% SPEED | 200%% BT | 2X RECHARGE");
+		else if (game.current_wave == 3)
+			Com_sprintf(perks_str, sizeof(perks_str), "+35%% SPEED | 200%% MAX BULLET TIME");
+		else if (game.current_wave == 2)
+			Com_sprintf(perks_str, sizeof(perks_str), "+35%% MOVEMENT SPEED");
+
+		ent->client->ps.stats[STAT_LAYOUTS] |= 1;
+
+		if (level.framenum % 3 == 0)
+		{
+			Com_sprintf(hud_str, sizeof(hud_str),
+				"xv 8 yv 8 string2 \"WAVE %d | ENEMIES: %d | NEAREST: %s\" "
+				"xv 8 yv 20 string \"BULLET TIME: %d%% [%s]\" "
+				"xv 8 yv 32 string2 \"PERKS: %s\" ",
+				game.current_wave, game.monsters_remaining, near_str,
+				game.bullettime_energy, game.bullettime_active ? "ON" : "OFF",
+				perks_str);
+
+			gi.WriteByte(svc_layout);
+			gi.WriteString(hud_str);
+			gi.unicast(ent, false);
+		}
+
+	} 
 }
 
 /*

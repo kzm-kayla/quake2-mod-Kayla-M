@@ -291,6 +291,13 @@ typedef struct
 	int			num_items;
 
 	qboolean	autosaved;
+
+	qboolean	bullettime_active;
+	int			bullettime_energy;
+	int			current_wave;
+	int			wave_timer;
+	int			monsters_remaining;
+
 } game_locals_t;
 
 

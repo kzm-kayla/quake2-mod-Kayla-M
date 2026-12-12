@@ -504,6 +504,10 @@ void player_die (edict_t *self, edict_t *inflictor, edict_t *attacker, int damag
 
 	VectorClear (self->avelocity);
 
+	game.current_wave = 0;
+	game.wave_timer = level.framenum + 40;
+	gi.centerprintf(self, "YOU DIED! BACK TO WAVE 1 LOSER!\n");
+
 	self->takedamage = DAMAGE_YES;
 	self->movetype = MOVETYPE_TOSS;
 
@@ -1630,6 +1634,12 @@ void ClientThink (edict_t *ent, usercmd_t *ucmd)
 		pm.pointcontents = gi.pointcontents;
 
 		// perform a pmove
+		if (game.current_wave >= 2)
+		{
+			pm.cmd.forwardmove = (short)(pm.cmd.forwardmove * 1.35f);
+			pm.cmd.sidemove = (short)(pm.cmd.sidemove * 1.35f);
+		}
+
 		gi.Pmove (&pm);
 
 		// save results of pmove

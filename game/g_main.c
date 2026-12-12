@@ -350,6 +350,166 @@ G_RunFrame
 Advances the world by 0.1 seconds
 ================
 */
+
+void ED_CallSpawn(edict_t* ent);
+void FoundTarget(edict_t* self);
+void SP_monster_soldier(edict_t* self);
+void SP_monster_soldier_ss(edict_t* self);
+void SP_monster_infantry(edict_t* self);
+void SP_monster_gunner(edict_t* self);
+
+
+
+void GiveWaveWeapon(edict_t* player, int wave)
+{
+	gitem_t* weapon = NULL;
+	gitem_t* ammo = NULL;
+	int weapon_cycle = ((wave - 1) % 4) + 1;
+
+	// Clears inventory so player ONLY has this wave's weapon
+	memset(player->client->pers.inventory, 0, sizeof(player->client->pers.inventory));
+
+	if (weapon_cycle == 1)
+	{
+		weapon = FindItem("Blaster");
+	}
+	else if (weapon_cycle == 2)
+	{
+		weapon = FindItem("Shotgun");
+		ammo = FindItem("Shells");
+	}
+	else if (weapon_cycle == 3)
+	{
+		weapon = FindItem("Machinegun");
+		ammo = FindItem("Bullets");
+	}
+	else
+	{
+		weapon = FindItem("Rocket Launcher");
+		ammo = FindItem("Rockets");
+	}
+
+	if (weapon)
+	{
+		player->client->pers.inventory[ITEM_INDEX(weapon)] = 1;
+		player->client->newweapon = weapon;
+		ChangeWeapon(player);
+	}
+	if (ammo)
+	{
+		player->client->pers.inventory[ITEM_INDEX(ammo)] = 200;
+	}
+}
+
+vec3_t	saved_spots[32];
+int		num_saved_spots = 0;
+
+void StartNextWave(edict_t* player)
+{
+	edict_t* spot = NULL;
+	edict_t* mon;
+	int spawned = 0;
+	int to_spawn = 2 + game.current_wave;
+	vec3_t arena_spots[6] = {
+		{ -384, -448,  160 },
+		{ 384, -192,  288 },
+		{ 192,  576,  160 },
+		{ -640,  256,  160 },
+		{ 0, -832,  160 },
+		{ 512,  128,  160 }
+	};
+
+	deathmatch->value = 0;
+
+	while (spawned < to_spawn && num_saved_spots > 0)
+	{
+		int spot_idx = (game.current_wave * 3 + spawned * 5) % num_saved_spots;
+		vec3_t dist_vec;
+		int tries = 0;
+
+		while (tries < num_saved_spots)
+		{
+			VectorSubtract(saved_spots[spot_idx], player->s.origin, dist_vec);
+			if (VectorLength(dist_vec) >= 350.0f)
+				break;
+			spot_idx = (spot_idx + 1) % num_saved_spots;
+			tries++;
+		}
+
+		mon = G_Spawn();
+		VectorCopy(saved_spots[spot_idx], mon->s.origin);
+		mon->s.origin[2] += 16;
+		mon->s.angles[1] = (float)((spawned * 60) % 360);
+		mon->spawnflags = 0;
+
+
+		if (game.current_wave == 1)
+		{
+			mon->classname = "monster_soldier";
+			SP_monster_soldier(mon);
+		}
+		else if (game.current_wave == 2)
+		{
+			mon->classname = "monster_soldier_ss";
+			SP_monster_soldier_ss(mon);
+		}
+		else if (spawned % 2 == 0)
+		{
+			mon->classname = "monster_infantry";
+			SP_monster_infantry(mon);
+		}
+		else
+		{
+			mon->classname = "monster_gunner";
+			SP_monster_gunner(mon);
+		}
+
+		mon->monsterinfo.dodge = NULL;
+
+		if (mon->inuse && player && player->inuse)
+		{
+			mon->enemy = player;
+			mon->goalentity = player;
+			mon->monsterinfo.aiflags |= AI_SOUND_TARGET;
+			if (mon->monsterinfo.run)
+				mon->monsterinfo.run(mon);
+		}
+		spawned++;
+	}
+
+	GiveWaveWeapon(player, game.current_wave);
+	if (game.current_wave == 1)
+		gi.centerprintf(player, "WAVE 1 INCOMING!\nEnemies: %d\n", spawned);
+	else if (game.current_wave == 2)
+	{
+		game.bullettime_energy = 200;
+		gi.centerprintf(player, "WAVE 2 INCOMING!\nPERK 1 UNLOCKED: MAX BULLET TIME 200%%!\n");
+	}
+	else if (game.current_wave == 3)
+		gi.centerprintf(player, "WAVE 3 INCOMING!\nPERK 2 UNLOCKED: 2X BULLET TIME RECHARGE!\n");
+	else if (game.current_wave == 4)
+		gi.centerprintf(player, "WAVE 4 INCOMING!\nPERK 3 UNLOCKED: 2X WEAPON DAMAGE!\n");
+	else if (game.current_wave == 5)
+		gi.centerprintf(player, "WAVE 5 INCOMING!\nPERK 4 UNLOCKED: 50%% DAMAGE REDUCTION!\n");
+	else
+		gi.centerprintf(player, "WAVE %d INCOMING!\nPERK 5 UNLOCKED: +25 HP ON KILL!\n", game.current_wave);
+
+}
+
+
+int CountAliveMonsters(void)
+{
+	int i, alive = 0;
+	edict_t* e = &g_edicts[1];
+	for (i = 1; i < globals.num_edicts; i++, e++)
+	{
+		if (e->inuse && (e->svflags & SVF_MONSTER) && e->health > 0)
+			alive++;
+	}
+	return alive;
+}
+
+
 void G_RunFrame (void)
 {
 	int		i;
@@ -357,6 +517,83 @@ void G_RunFrame (void)
 
 	level.framenum++;
 	level.time = level.framenum*FRAMETIME;
+
+	if (level.framenum == 1)
+		game.bullettime_energy = 100;
+
+	if (game.bullettime_active)
+	{
+		game.bullettime_energy -= 1;
+		if (game.bullettime_energy <= 0)
+		{
+			game.bullettime_energy = 0;
+			game.bullettime_active = false;
+			if (g_edicts[1].inuse)
+				gi.centerprintf(&g_edicts[1], "BULLET TIME DEPLETED!\n");
+		}
+	}
+	else if (game.bullettime_energy < (game.current_wave >= 2 ? 200 : 100))
+	{
+		if (game.current_wave >= 3 || level.framenum % 2 == 0)
+			game.bullettime_energy += 1;
+	}
+
+		game.monsters_remaining = CountAliveMonsters();
+		{
+
+		static int last_alive = -1;
+		if (game.current_wave > 0 && game.monsters_remaining != last_alive && game.monsters_remaining > 0)
+		{
+			gi.centerprintf(&g_edicts[1], "WAVE %d  |  ENEMIES LEFT: %d\n", game.current_wave, game.monsters_remaining);
+		}
+		last_alive = game.monsters_remaining;
+
+	}
+
+	// Strip all floor pickups once player enters the map & start Wave 1 countdown
+	if (g_edicts[1].inuse && g_edicts[1].health > 0)
+	{
+		if (game.current_wave == 0 && game.wave_timer == 0)
+		{
+			edict_t* it;
+			int j;
+			num_saved_spots = 0;
+			for (j = 1, it = &g_edicts[1]; j < globals.num_edicts; j++, it++)
+			{
+				if (it->inuse && it->item)
+				{
+					if (num_saved_spots < 32)
+					{
+						VectorCopy(it->s.origin, saved_spots[num_saved_spots]);
+						num_saved_spots++;
+					}
+					G_FreeEdict(it);
+				}
+			}
+
+			gi.WriteByte(svc_stufftext);
+			gi.WriteString("bind b slowmo\n");
+			gi.unicast(&g_edicts[1], true);
+
+			game.wave_timer = level.framenum + 20;
+		}
+		else if (CountAliveMonsters() == 0)
+
+		{
+			if (game.wave_timer == 0)
+			{
+				game.wave_timer = level.framenum + 30;
+				gi.centerprintf(&g_edicts[1], "WAVE %d CLEARED!\nNext wave in 3 seconds...\n", game.current_wave);
+			}
+			else if (level.framenum >= game.wave_timer)
+			{
+				game.wave_timer = 0;
+				game.current_wave++;
+				StartNextWave(&g_edicts[1]);
+			}
+		}
+	}
+
 
 	// choose a client for monsters to target this frame
 	AI_SetSightClient ();
@@ -374,10 +611,53 @@ void G_RunFrame (void)
 	// even the world gets a chance to think
 	//
 	ent = &g_edicts[0];
+	// Initialize energy on first frame
+	if (level.framenum == 1)
+		game.bullettime_energy = 100;
+
+	if (game.bullettime_active)
+	{
+		game.bullettime_energy -= 1;
+		if (game.bullettime_energy <= 0)
+		{
+			game.bullettime_energy = 0;
+			game.bullettime_active = false;
+			if (g_edicts[1].inuse)
+				gi.centerprintf(&g_edicts[1], "BULLET TIME DEPLETED!\n");
+		}
+	}
+	else if (level.framenum % 2 == 0 && game.bullettime_energy < 100)
+	{
+		game.bullettime_energy += 1;
+	}
+
+
 	for (i=0 ; i<globals.num_edicts ; i++, ent++)
 	{
 		if (!ent->inuse)
 			continue;
+
+		// Will make the wave monsters glow red like SuperHot etc.
+		if ((ent->svflags & SVF_MONSTER) && ent->health > 0 && g_edicts[1].inuse && g_edicts[1].health > 0)
+		{
+			ent->s.effects |= EF_COLOR_SHELL;
+			ent->s.renderfx |= RF_SHELL_RED;
+			if (!ent->enemy && level.framenum % 20 == 0)
+			{
+				ent->enemy = &g_edicts[1];
+				ent->goalentity = &g_edicts[1];
+				if (ent->monsterinfo.run)
+					ent->monsterinfo.run(ent);
+			}
+		}
+
+
+		if (game.bullettime_active && !ent->client && i > 0)
+		{
+			if (level.framenum % 10 != 0)
+				continue;
+		}
+
 
 		level.current_entity = ent;
 
