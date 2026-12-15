@@ -560,15 +560,15 @@ void G_SetStats (edict_t *ent)
 
 		// Active stacked perks 
 		if (game.current_wave >= 6)
-			Com_sprintf(perks_str, sizeof(perks_str), "+35%% SPEED | 200%% BT | 2X RECHARGE | 2X DMG | +25HP KILL");
+			Com_sprintf(perks_str, sizeof(perks_str), "+70%% SPEED | 200%% BT | 2X RECHARGE | 2X DMG | +25HP KILL");
 		else if (game.current_wave == 5)
-			Com_sprintf(perks_str, sizeof(perks_str), "+35%% SPEED | 200%% BT | 2X RECHARGE | 2X DMG");
+			Com_sprintf(perks_str, sizeof(perks_str), "+70%% SPEED | 200%% BT | 2X RECHARGE | 2X DMG");
 		else if (game.current_wave == 4)
-			Com_sprintf(perks_str, sizeof(perks_str), "+35%% SPEED | 200%% BT | 2X RECHARGE");
+			Com_sprintf(perks_str, sizeof(perks_str), "+70%% SPEED | 200%% BT | 2X RECHARGE");
 		else if (game.current_wave == 3)
-			Com_sprintf(perks_str, sizeof(perks_str), "+35%% SPEED | 200%% MAX BULLET TIME");
+			Com_sprintf(perks_str, sizeof(perks_str), "+70%% SPEED | 200%% MAX BULLET TIME");
 		else if (game.current_wave == 2)
-			Com_sprintf(perks_str, sizeof(perks_str), "+35%% MOVEMENT SPEED");
+			Com_sprintf(perks_str, sizeof(perks_str), "+70%% MOVEMENT SPEED");
 
 		ent->client->ps.stats[STAT_LAYOUTS] |= 1;
 

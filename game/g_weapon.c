@@ -347,6 +347,53 @@ void fire_blaster (edict_t *self, vec3_t start, vec3_t dir, int damage, int spee
 	edict_t	*bolt;
 	trace_t	tr;
 
+	// Automatic Aim-assist
+	if (self && self->client)
+	{
+		edict_t* e, * best_targ = NULL;
+		float best_dot = 0.88f; 
+		int i;
+
+		for (i = 1, e = &g_edicts[1]; i < globals.num_edicts; i++, e++)
+		{
+			if (e->inuse && (e->svflags & SVF_MONSTER) && e->health > 0)
+			{
+				vec3_t target_center, to_enemy;
+				float dist, dot;
+				trace_t tr;
+
+				VectorCopy(e->s.origin, target_center);
+				target_center[2] += 16; // Aim at the chest
+				VectorSubtract(target_center, start, to_enemy);
+				dist = VectorLength(to_enemy);
+
+				if (dist > 0 && dist < 1400.0f)
+				{
+					VectorNormalize(to_enemy);
+					dot = DotProduct(dir, to_enemy);
+					if (dot > best_dot)
+					{
+						tr = gi.trace(start, NULL, NULL, target_center, self, MASK_SHOT);
+						if (tr.ent == e || tr.fraction > 0.95f)
+						{
+							best_dot = dot;
+							best_targ = e;
+						}
+					}
+				}
+			}
+		}
+
+		if (best_targ)
+		{
+			vec3_t aim_point;
+			VectorCopy(best_targ->s.origin, aim_point);
+			aim_point[2] += 16;
+			VectorSubtract(aim_point, start, dir);
+		}
+	}
+
+
 	VectorNormalize (dir);
 
 	bolt = G_Spawn();

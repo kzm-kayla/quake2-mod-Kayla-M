@@ -1257,6 +1257,9 @@ void PutClientInServer (edict_t *ent)
 	// force the current weapon up
 	client->newweapon = client->pers.weapon;
 	ChangeWeapon (ent);
+
+	gi.centerprintf(ent, "WELCOME TO TIME-SHIFT ARENA OVERHAUL!\nPress [B] for Bullet Time | Press [F1] for Help\n");
+
 }
 
 /*
@@ -1639,6 +1642,36 @@ void ClientThink (edict_t *ent, usercmd_t *ucmd)
 			pm.cmd.forwardmove = (short)(pm.cmd.forwardmove * 1.35f);
 			pm.cmd.sidemove = (short)(pm.cmd.sidemove * 1.35f);
 		}
+
+		// Wave 2+ Perk: True +70% Top Movement Speed Boost
+		if (game.current_wave >= 2)
+		{
+			ent->velocity[0] *= 1.70f;
+			ent->velocity[1] *= 1.70f;
+		}
+
+
+		// Double Jump Perk (Wave 2+)
+		if (game.current_wave >= 2)
+		{
+			if (ent->groundentity)
+			{
+				game.can_double_jump = true;
+				game.jump_released = false;
+			}
+			else
+			{
+				if (ucmd->upmove <= 0)
+					game.jump_released = true;
+				else if (game.can_double_jump && game.jump_released)
+				{
+					ent->velocity[2] = 340;
+					game.can_double_jump = false;
+					gi.sound(ent, CHAN_VOICE, gi.soundindex("*jump1.wav"), 1, ATTN_NORM, 0);
+				}
+			}
+		}
+
 
 		gi.Pmove (&pm);
 

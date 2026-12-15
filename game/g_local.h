@@ -297,6 +297,9 @@ typedef struct
 	int			current_wave;
 	int			wave_timer;
 	int			monsters_remaining;
+	qboolean	can_double_jump;
+	qboolean	jump_released;
+
 
 } game_locals_t;
 

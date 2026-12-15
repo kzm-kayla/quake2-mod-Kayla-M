@@ -780,7 +780,14 @@ void Weapon_RocketLauncher_Fire (edict_t *ent)
 
 	VectorSet(offset, 8, 8, ent->viewheight-8);
 	P_ProjectSource (ent->client, ent->s.origin, offset, forward, right, start);
-	fire_rocket (ent, start, forward, damage, 650, damage_radius, radius_damage);
+	{
+		vec3_t left_start, right_start;
+		VectorMA(start, 8, right, right_start);
+		VectorMA(start, -8, right, left_start);
+		fire_rocket(ent, right_start, forward, damage, 850, damage_radius * 2.0f, damage);
+		fire_rocket(ent, left_start, forward, damage, 850, damage_radius * 2.0f, damage);
+	}
+
 
 	// send muzzle flash
 	gi.WriteByte (svc_muzzleflash);
@@ -801,7 +808,7 @@ void Weapon_RocketLauncher (edict_t *ent)
 	static int	pause_frames[]	= {25, 33, 42, 50, 0};
 	static int	fire_frames[]	= {5, 0};
 
-	Weapon_Generic (ent, 4, 12, 50, 54, pause_frames, fire_frames, Weapon_RocketLauncher_Fire);
+	Weapon_Generic (ent, 4, 8, 50, 54, pause_frames, fire_frames, Weapon_RocketLauncher_Fire);
 }
 
 

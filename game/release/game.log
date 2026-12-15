@@ -14,7 +14,7 @@ C:\Users\kayla\quake2-mod-Kayla-M\game\g_cmds.c(810,10): warning C4996: 'strcat'
 C:\Users\kayla\quake2-mod-Kayla-M\game\g_cmds.c(821,9): warning C4996: 'strcat': This function or variable may be unsafe. Consider using strcat_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
 C:\Users\kayla\quake2-mod-Kayla-M\game\g_cmds.c(828,8): warning C4996: 'strcat': This function or variable may be unsafe. Consider using strcat_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
 C:\Users\kayla\quake2-mod-Kayla-M\game\g_cmds.c(875,13): warning C4459: declaration of 'st' hides global declaration
-C:\Users\kayla\quake2-mod-Kayla-M\game\g_local.h(463,21): message : see declaration of 'st'
+C:\Users\kayla\quake2-mod-Kayla-M\game\g_local.h(466,21): message : see declaration of 'st'
 C:\Users\kayla\quake2-mod-Kayla-M\game\g_cmds.c(897,9): warning C4996: 'strcat': This function or variable may be unsafe. Consider using strcat_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
 C:\Users\kayla\quake2-mod-Kayla-M\game\g_cmds.c(885,3): warning C4996: 'sprintf': This function or variable may be unsafe. Consider using sprintf_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
 C:\Users\kayla\quake2-mod-Kayla-M\game\g_cmds.c(893,4): warning C4996: 'sprintf': This function or variable may be unsafe. Consider using sprintf_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
@@ -156,7 +156,7 @@ C:\Users\kayla\quake2-mod-Kayla-M\game\g_spawn.c(819,3): warning C4996: 'strncpy
 C:\Users\kayla\quake2-mod-Kayla-M\game\g_spawn.c(822,3): warning C4996: 'strncpy': This function or variable may be unsafe. Consider using strncpy_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
   g_svcmds.c
 C:\Users\kayla\quake2-mod-Kayla-M\game\g_svcmds.c(244,14): warning C4459: declaration of 'game' hides global declaration
-C:\Users\kayla\quake2-mod-Kayla-M\game\g_local.h(459,22): message : see declaration of 'game'
+C:\Users\kayla\quake2-mod-Kayla-M\game\g_local.h(462,22): message : see declaration of 'game'
 C:\Users\kayla\quake2-mod-Kayla-M\game\g_svcmds.c(249,3): warning C4996: 'sprintf': This function or variable may be unsafe. Consider using sprintf_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
 C:\Users\kayla\quake2-mod-Kayla-M\game\g_svcmds.c(251,3): warning C4996: 'sprintf': This function or variable may be unsafe. Consider using sprintf_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
 C:\Users\kayla\quake2-mod-Kayla-M\game\g_svcmds.c(255,6): warning C4996: 'fopen': This function or variable may be unsafe. Consider using fopen_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
@@ -208,7 +208,9 @@ C:\Users\kayla\quake2-mod-Kayla-M\game\g_turret.c(278,98): warning C4100: 'point
   g_utils.c
 C:\Users\kayla\quake2-mod-Kayla-M\game\g_utils.c(396,9): warning C4996: 'strcpy': This function or variable may be unsafe. Consider using strcpy_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
   g_weapon.c
-C:\Users\kayla\quake2-mod-Kayla-M\game\g_weapon.c(456,68): warning C4100: 'plane': unreferenced formal parameter
+C:\Users\kayla\quake2-mod-Kayla-M\game\g_weapon.c(363,15): warning C4456: declaration of 'tr' hides previous local declaration
+C:\Users\kayla\quake2-mod-Kayla-M\game\g_weapon.c(348,10): message : see declaration of 'tr'
+C:\Users\kayla\quake2-mod-Kayla-M\game\g_weapon.c(503,68): warning C4100: 'plane': unreferenced formal parameter
   m_actor.c
 C:\Users\kayla\quake2-mod-Kayla-M\game\m_actor.c(230,65): warning C4100: 'damage': unreferenced formal parameter
 C:\Users\kayla\quake2-mod-Kayla-M\game\m_actor.c(230,55): warning C4100: 'kick': unreferenced formal parameter
@@ -406,9 +408,9 @@ C:\Users\kayla\quake2-mod-Kayla-M\game\p_client.c(501,91): warning C4100: 'point
 C:\Users\kayla\quake2-mod-Kayla-M\game\p_client.c(935,89): warning C4100: 'point': unreferenced formal parameter
 C:\Users\kayla\quake2-mod-Kayla-M\game\p_client.c(935,60): warning C4100: 'attacker': unreferenced formal parameter
 C:\Users\kayla\quake2-mod-Kayla-M\game\p_client.c(935,40): warning C4100: 'inflictor': unreferenced formal parameter
-C:\Users\kayla\quake2-mod-Kayla-M\game\p_client.c(1374,10): warning C4996: 'strcpy': This function or variable may be unsafe. Consider using strcpy_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
-C:\Users\kayla\quake2-mod-Kayla-M\game\p_client.c(1379,2): warning C4996: 'strncpy': This function or variable may be unsafe. Consider using strncpy_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
-C:\Users\kayla\quake2-mod-Kayla-M\game\p_client.c(1419,2): warning C4996: 'strncpy': This function or variable may be unsafe. Consider using strncpy_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+C:\Users\kayla\quake2-mod-Kayla-M\game\p_client.c(1377,10): warning C4996: 'strcpy': This function or variable may be unsafe. Consider using strcpy_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+C:\Users\kayla\quake2-mod-Kayla-M\game\p_client.c(1382,2): warning C4996: 'strncpy': This function or variable may be unsafe. Consider using strncpy_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+C:\Users\kayla\quake2-mod-Kayla-M\game\p_client.c(1422,2): warning C4996: 'strncpy': This function or variable may be unsafe. Consider using strncpy_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
   p_hud.c
 C:\Users\kayla\quake2-mod-Kayla-M\game\p_hud.c(235,11): warning C4996: 'strcpy': This function or variable may be unsafe. Consider using strcpy_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
 C:\Users\kayla\quake2-mod-Kayla-M\game\p_hud.c(246,10): warning C4996: 'strcpy': This function or variable may be unsafe. Consider using strcpy_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.

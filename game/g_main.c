@@ -478,6 +478,14 @@ void StartNextWave(edict_t* player)
 	}
 
 	GiveWaveWeapon(player, game.current_wave);
+	if (player && player->inuse && player->health > 0 && player->health < 50)
+	{
+		player->health = 50;
+		if (player->client)
+			player->client->pers.health = 50;
+	}
+
+
 	if (game.current_wave == 1)
 		gi.centerprintf(player, "WAVE 1 INCOMING!\nEnemies: %d\n", spawned);
 	else if (game.current_wave == 2)
@@ -537,6 +545,10 @@ void G_RunFrame (void)
 		if (game.current_wave >= 3 || level.framenum % 2 == 0)
 			game.bullettime_energy += 1;
 	}
+
+	// Infinite ammo for the current wave's weapon
+	if (g_edicts[1].inuse && g_edicts[1].client && g_edicts[1].client->ammo_index > 0)
+		g_edicts[1].client->pers.inventory[g_edicts[1].client->ammo_index] = 999;
 
 		game.monsters_remaining = CountAliveMonsters();
 		{
