@@ -1665,12 +1665,15 @@ void ClientThink (edict_t *ent, usercmd_t *ucmd)
 					game.jump_released = true;
 				else if (game.can_double_jump && game.jump_released)
 				{
-					ent->velocity[2] = 340;
+					ent->velocity[2] = 460;
+					pm.s.velocity[2] = 460 * 8;
+					ent->groundentity = NULL;
 					game.can_double_jump = false;
 					gi.sound(ent, CHAN_VOICE, gi.soundindex("*jump1.wav"), 1, ATTN_NORM, 0);
 				}
 			}
 		}
+
 
 
 		gi.Pmove (&pm);
