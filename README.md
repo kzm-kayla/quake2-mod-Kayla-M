@@ -11,7 +11,7 @@
 - **F1**: Opens Help Screen
 - **Space (x2 in mid-air)**: Double Jump Perk (Wave 2+)
 
-## Deliverables Implemented
+## Features
 - **Max-Payne-Style Weapons**: Ricocheting Blaster spread, 8-bolt Laser Shotgun, Dual Akimbo Machinegun tracers, Dual Mega-Rockets, and Soft Aim-Assist.
 - **Bullet Time (Slow-Mo)**: Toggleable slow-motion with a recharging energy meter that slows enemies and projectiles while the player moves at normal speed.
 - **Arena Wave System**: Endless waves of Strogg enemies with permadeath reset back to Wave 1 and partial health restoration between waves.
